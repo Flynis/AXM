@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot Status Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>🤖 IL Hedging Bot Status Dashboard</h1>
+            <div class="connection-status">
+                <span id="connection-indicator" class="status-dot disconnected"></span>
+                <span id="connection-text">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Emergency Status Banner -->
+        <div id="emergency-banner" class="emergency-banner hidden">
+            <strong>⚠️ EMERGENCY STOP ACTIVE</strong>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="dashboard-grid">
+
+            <!-- Bot Status Card -->
+            <div class="card bot-status-card">
+                <h2>Bot Status</h2>
+                <div class="status-content">
+                    <div class="status-item">
+                        <span class="label">Status:</span>
+                        <span id="bot-running" class="badge">Unknown</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Symbol:</span>
+                        <span id="bot-symbol" class="value">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Direction:</span>
+                        <span id="bot-direction" class="badge">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Leverage:</span>
+                        <span id="bot-leverage" class="value">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Margin Type:</span>
+                        <span id="bot-margin" class="value">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Last Update:</span>
+                        <span id="last-update" class="value">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Card -->
+            <div class="card price-card">
+                <h2>Current Price</h2>
+                <div class="price-display">
+                    <div id="current-price" class="price-value">$0.00</div>
+                    <div id="price-change" class="price-change">-</div>
+                </div>
+            </div>
+
+            <!-- Position Card -->
+            <div class="card position-card">
+                <h2>Active Position</h2>
+                <div class="position-content">
+                    <div class="position-item">
+                        <span class="label">Size (Contracts):</span>
+                        <span id="position-contracts" class="value">0</span>
+                    </div>
+                    <div class="position-item">
+                        <span class="label">Size (USD):</span>
+                        <span id="position-usd" class="value">$0.00</span>
+                    </div>
+                    <div class="position-item">
+                        <span class="label">Entry Price:</span>
+                        <span id="entry-price" class="value">-</span>
+                    </div>
+                    <div class="position-item">
+                        <span class="label">P&L:</span>
+                        <span id="position-pnl" class="value pnl">$0.00</span>
+                    </div>
+                    <div class="position-item">
+                        <span class="label">P&L %:</span>
+                        <span id="position-pnl-pct" class="value pnl-pct">0.00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Management Card -->
+            <div class="card risk-card">
+                <h2>Risk Management</h2>
+                <div class="risk-content">
+                    <div class="risk-item">
+                        <span class="label">Daily Loss:</span>
+                        <span id="daily-loss" class="value">$0.00</span>
+                        <span class="sublabel">/ <span id="daily-loss-limit">$0.00</span> limit</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="daily-loss-progress" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="risk-item">
+                        <span class="label">Cooldown:</span>
+                        <span id="cooldown-status" class="badge">Inactive</span>
+                    </div>
+                    <div class="risk-item">
+                        <span class="label">Max Hedge Limit:</span>
+                        <span id="max-hedge" class="value">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hedge Levels Card -->
+            <div class="card hedge-levels-card">
+                <h2>Hedge Levels</h2>
+                <div id="hedge-levels" class="hedge-levels-content">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Price Chart Card -->
+            <div class="card chart-card">
+                <h2>Price & P&L History</h2>
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- Volatility Card -->
+            <div class="card volatility-card">
+                <h2>Volatility</h2>
+                <div class="volatility-content">
+                    <div class="volatility-item">
+                        <span class="label">Current:</span>
+                        <span id="volatility-current" class="value">-</span>
+                    </div>
+                    <div class="volatility-item">
+                        <span class="label">Mean:</span>
+                        <span id="volatility-mean" class="value">-</span>
+                    </div>
+                    <div class="volatility-item">
+                        <span class="label">Std Dev:</span>
+                        <span id="volatility-std" class="value">-</span>
+                    </div>
+                </div>
+                <canvas id="volatilityChart"></canvas>
+            </div>
+
+            <!-- Configuration Card -->
+            <div class="card config-card">
+                <h2>Configuration</h2>
+                <div class="config-content">
+                    <h3>Timeframes</h3>
+                    <div id="timeframes" class="config-section">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <h3>Thresholds</h3>
+                    <div id="thresholds" class="config-section">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

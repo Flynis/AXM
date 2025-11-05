@@ -1,0 +1,20 @@
+# Binance API Configuration
+# Rename this file to config.py and add your credentials
+
+api_key = "your_binance_api_key_here"
+api_secret = "your_binance_api_secret_here"
+
+# Important Security Notes:
+# 1. NEVER commit config.py to version control (add to .gitignore)
+# 2. Keep your API keys secure and never share them
+# 3. Enable IP whitelist on Binance for additional security
+# 4. Only enable necessary permissions (Futures trading required)
+# 5. Use API keys with restricted permissions (no withdrawal)
+
+# To get Binance API keys:
+# 1. Log in to Binance
+# 2. Go to Profile > API Management
+# 3. Create a new API key
+# 4. Enable "Futures" permission
+# 5. Add your server IP to IP whitelist (recommended)
+# 6. Copy the API key and secret to this file
